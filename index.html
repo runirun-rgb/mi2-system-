@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fc;
+    --surface: #ffffff;
+    --border: #e8eaf0;
+    --text: #1a1d2e;
+    --text-secondary: #6b7280;
+    --text-light: #9ca3af;
+    --accent-blue: #3b82f6;
+    --accent-teal: #0ea5e9;
+    --accent-green: #10b981;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-indigo: #6366f1;
+    --nav-h: 56px;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans TC', 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+    background: var(--surface); border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px; gap: 4px;
+    z-index: 1000; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .nav-greeting {
+    font-weight: 700; font-size: 15px; margin-right: auto;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+  .nav-btn {
+    padding: 6px 12px; border-radius: 20px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    background: transparent; color: var(--text-secondary); transition: all .18s;
+  }
+  .nav-btn:hover { background: var(--bg); color: var(--text); }
+  .nav-btn.active { background: var(--accent-blue); color: #fff; }
+  @media(max-width:500px) { .nav-btn { padding: 5px 8px; font-size: 12px; } .nav-greeting { font-size: 13px; } }
+
+  /* ── PAGE ── */
+  .page { display: none; padding-top: calc(var(--nav-h) + 16px); min-height: 100vh; }
+  .page.active { display: block; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1.5px solid var(--border); padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-secondary);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; flex-shrink: 0;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff; padding: 10px 22px; border-radius: 24px;
+    font-size: 13px; font-weight: 500; z-index: 9999; opacity: 0;
+    transition: all .3s; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.success { background: var(--accent-green); }
+  #toast.error { background: var(--accent-red); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 2000;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 24px; max-width: 480px; width: 100%;
+    box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+  /* ── FORM ELEMENTS ── */
+  input, textarea, select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; font-family: inherit;
+    background: var(--bg); color: var(--text); outline: none; transition: border .15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent-blue); background: #fff; }
+  textarea { resize: vertical; min-height: 70px; }
+  label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+  .form-row { margin-bottom: 12px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:500px) { .form-grid { grid-template-columns: 1fr; } }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 8px 16px; border-radius: 20px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: inherit; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-primary { background: var(--accent-blue); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-green { background: var(--accent-green); color: #fff; }
+  .btn-green:hover { background: #059669; }
+  .btn-orange { background: var(--accent-orange); color: #fff; }
+  .btn-orange:hover { background: #d97706; }
+  .btn-red { background: var(--accent-red); color: #fff; }
+  .btn-red:hover { background: #dc2626; }
+  .btn-ghost {
+    background: transparent; color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+  .btn-xs { padding: 3px 9px; font-size: 11px; border-radius: 12px; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-orange { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* ───────────────────────────────────────── */
+  /* PAGE 1: HOME */
+  /* ───────────────────────────────────────── */
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media(max-width:700px) { .home-grid { grid-template-columns: 1fr; } }
+
+  /* Routine tasks */
+  .task-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-cb { width: 18px; height: 18px; accent-color: var(--accent-green); cursor: pointer; flex-shrink: 0; }
+  .task-label { font-size: 14px; transition: all .2s; }
+  .task-label.done { text-decoration: line-through; color: var(--text-light); }
+  .task-seasonal { font-size: 11px; padding: 1px 8px; border-radius: 10px; margin-left: auto; flex-shrink: 0; }
+
+  /* Todo */
+  .todo-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    margin-bottom: 6px; background: var(--bg); cursor: pointer;
+    transition: background .15s;
+  }
+  .todo-item:hover { background: #eef2ff; }
+  .todo-desc { font-size: 13px; font-weight: 500; flex: 1; }
+  .todo-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  /* Bulletin */
+  .bulletin-item {
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    margin-bottom: 8px; border-left: 3px solid var(--accent-indigo);
+    background: #f5f3ff;
+  }
+  .bulletin-date { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+  .bulletin-text { font-size: 13px; }
+  .bulletin-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+  /* ───────────────────────────────────────── */
+  /* PAGE 2: CALENDAR */
+  /* ───────────────────────────────────────── */
+  .cal-nav {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .cal-nav h2 { font-size: 18px; font-weight: 700; flex: 1; }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7,1fr);
+    gap: 4px; margin-bottom: 24px;
+  }
+  .cal-day-header {
+    text-align: center; font-size: 11px; font-weight: 700;
+    color: var(--text-secondary); padding: 6px 0;
+  }
+  .cal-cell {
+    min-height: 80px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--surface);
+    padding: 4px; cursor: pointer; transition: border-color .15s;
+    position: relative;
+  }
+  .cal-cell:hover { border-color: var(--accent-blue); }
+  .cal-cell.today { border-color: var(--accent-blue); background: #eff6ff; }
+  .cal-cell.other-month { background: #fafafa; opacity: .6; }
+  .cal-date {
+    font-size: 12px; font-weight: 700; padding: 2px 4px;
+    border-radius: 50%; width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-cell.today .cal-date { background: var(--accent-blue); color: #fff; }
+  .cal-event {
+    font-size: 10px; padding: 1px 5px; margin-top: 2px;
+    border-radius: 4px; background: #dbeafe; color: #1d4ed8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .cal-more { font-size: 10px; color: var(--accent-blue); font-weight: 600; margin-top: 2px; padding: 1px 5px; }
+
+  /* Schedule table */
+  .schedule-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .schedule-header h3 { font-size: 15px; font-weight: 700; }
+  .schedule-wrap { position: relative; overflow: hidden; }
+  .schedule-row {
+    display: flex; min-height: 30px; border-bottom: 1px solid var(--border);
+    align-items: stretch; position: relative;
+  }
+  .schedule-time {
+    width: 52px; flex-shrink: 0; font-size: 11px; color: var(--text-light);
+    padding: 4px 6px; border-right: 1px solid var(--border);
+    display: flex; align-items: flex-start;
+  }
+  .schedule-slot { flex: 1; position: relative; min-height: 30px; }
+  .sched-event {
+    position: absolute; left: 2px; border-radius: 6px;
+    padding: 2px 7px; font-size: 11px; font-weight: 600;
+    cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    transition: opacity .15s; z-index: 1;
+  }
+  .sched-event:hover { opacity: .85; }
+
+  /* ───────────────────────────────────────── */
+  /* PAGE 3 & 4: TICKETS / JOURNAL */
+  /* ───────────────────────────────────────── */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap;
+  }
+  .search-bar input { flex: 1; min-width: 160px; }
+  .search-bar select { width: auto; }
+  .ticket-item {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1.5px solid var(--border); margin-bottom: 12px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .ticket-summary {
+    display: flex; align-items: center; gap: 10px; padding: 13px 16px;
+    cursor: pointer; user-select: none; flex-wrap: wrap;
+  }
+  .ticket-summary:hover { background: var(--bg); }
+  .ticket-title { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; }
+  .ticket-detail { padding: 16px; border-top: 1.5px solid var(--border); display: none; }
+  .ticket-detail.open { display: block; }
+  .ticket-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+  /* ── SAVED INDICATOR ── */
+  .saved-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; background: #d1fae5; color: #065f46;
+    opacity: 0; transition: opacity .3s;
+  }
+  .saved-badge.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-greeting" id="navGreeting">早安！</span>
+  <button class="nav-btn active" onclick="showPage('home',this)">🏠 首頁</button>
+  <button class="nav-btn" onclick="showPage('calendar',this)">📅 月曆</button>
+  <button class="nav-btn" onclick="showPage('tickets',this)">🔧 工單</button>
+  <button class="nav-btn" onclick="showPage('journal',this)">📒 日誌</button>
+</nav>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PAGE 1: HOME -->
+<!-- ════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+<div class="container">
+  <div class="home-grid">
+    <!-- 例行任務 -->
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--accent-green)"></span>例行任務</div>
+      <div id="routineList"></div>
+    </div>
+    <!-- 今日待辦 -->
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--accent-blue)"></span>今日待辦</div>
+      <div id="todayList"><p style="font-size:13px;color:var(--text-light)">今日無待辦工單</p></div>
+    </div>
+    <!-- 佈告欄 -->
+    <div class="card" style="grid-column: 1/-1">
+      <div class="card-title" style="justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--accent-indigo)"></span>佈告欄</span>
+        <button class="btn btn-primary btn-sm" onclick="openBulletinModal()">＋ 新增</button>
+      </div>
+      <div id="bulletinList"><p style="font-size:13px;color:var(--text-light)">尚無公告</p></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PAGE 2: CALENDAR -->
+<!-- ════════════════════════════════════════ -->
+<div class="page" id="page-calendar">
+<div class="container">
+  <div class="card">
+    <div class="cal-nav">
+      <button class="btn btn-ghost btn-sm" onclick="calPrev()">‹</button>
+      <h2 id="calTitle"></h2>
+      <button class="btn btn-ghost btn-sm" onclick="calNext()">›</button>
+      <button class="btn btn-primary btn-sm" onclick="calToday()">今天</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="card">
+    <div class="schedule-header">
+      <h3>📋 <span id="schedDate">今日</span> 排程表</h3>
+      <input type="date" id="schedDatePicker" style="width:150px" onchange="renderSchedule()">
+    </div>
+    <div id="scheduleTable"></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PAGE 3: TICKETS -->
+<!-- ════════════════════════════════════════ -->
+<div class="page" id="page-tickets">
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <h2 style="font-size:18px;font-weight:700">🔧 報修工單</h2>
+    <button class="btn btn-primary" onclick="openTicketModal('ticket',null)">＋ 新增工單</button>
+  </div>
+  <div class="search-bar">
+    <input id="ticketSearch" type="text" placeholder="🔍 搜尋關鍵字…" oninput="renderTickets()">
+    <select id="ticketFilterStatus" onchange="renderTickets()">
+      <option value="">所有狀態</option>
+      <option value="待處理">待處理</option>
+      <option value="處理中">處理中</option>
+      <option value="擱置">擱置</option>
+    </select>
+    <select id="ticketFilterType" onchange="renderTickets()">
+      <option value="">所有類型</option>
+    </select>
+  </div>
+  <div id="ticketList"></div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PAGE 4: JOURNAL -->
+<!-- ════════════════════════════════════════ -->
+<div class="page" id="page-journal">
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <h2 style="font-size:18px;font-weight:700">📒 工作日誌</h2>
+    <button class="btn btn-primary" onclick="openTicketModal('journal',null)">＋ 新增日誌</button>
+  </div>
+  <div class="search-bar">
+    <input id="journalSearch" type="text" placeholder="🔍 搜尋關鍵字…" oninput="renderJournal()">
+    <select id="journalFilterType" onchange="renderJournal()">
+      <option value="">所有類型</option>
+    </select>
+  </div>
+  <div id="journalList"></div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- MODALS -->
+<!-- ════════════════════════════════════════ -->
+
+<!-- Bulletin Modal -->
+<div class="modal-overlay" id="bulletinModal">
+  <div class="modal">
+    <h3 id="bulletinModalTitle">新增公告</h3>
+    <input type="hidden" id="bulletinId">
+    <div class="form-row"><label>日期</label><input type="date" id="bulletinDate"></div>
+    <div class="form-row"><label>說明</label><textarea id="bulletinText" rows="3"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeBulletinModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveBulletin()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ticket / Journal Modal (new) -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal" style="max-width:600px">
+    <h3 id="ticketModalTitle">新增工單</h3>
+    <input type="hidden" id="modalMode">
+    <input type="hidden" id="modalEditId">
+    <div class="form-row"><label>問題描述 *</label><input type="text" id="mDesc"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>類型</label>
+        <select id="mType"></select>
+      </div>
+      <div class="form-row"><label>狀態</label>
+        <select id="mStatus">
+          <option value="待處理">待處理</option>
+          <option value="處理中">處理中</option>
+          <option value="擱置">擱置</option>
+          <option value="已解決">已解決</option>
+          <option value="已取消">已取消</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>觀察狀況</label><textarea id="mObserve" rows="2"></textarea></div>
+    <div class="form-row"><label>處理方式</label><textarea id="mHandle" rows="2"></textarea></div>
+    <div class="form-row"><label>需要準備物品</label><input type="text" id="mItems"></div>
+    <div class="form-row"><label>結果</label><textarea id="mResult" rows="2"></textarea></div>
+    <div class="form-row"><label>待改進</label><textarea id="mImprove" rows="2"></textarea></div>
+    <div class="form-grid">
+      <div class="form-row"><label>開始日期</label><input type="date" id="mStartDate"></div>
+      <div class="form-row"><label>預計完成日期</label><input type="date" id="mEndDate"></div>
+      <div class="form-row"><label>開始時間</label><input type="time" id="mStartTime"></div>
+      <div class="form-row"><label>結束時間</label><input type="time" id="mEndTime"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeTicketModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTicketModal()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Calendar More Events Modal -->
+<div class="modal-overlay" id="calMoreModal">
+  <div class="modal">
+    <h3 id="calMoreTitle">當日工單</h3>
+    <div id="calMoreList"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('calMoreModal').classList.remove('open')">關閉</button></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   SUPABASE CONFIG  ← 填入你的 Project URL & Anon Key
+   ═══════════════════════════════════════════ */
+const SUPABASE_URL  = 'https://sydzkaqyebwtvepnvsxc.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5ZHprYXF5ZWJ3dHZlcG52c3hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3ODA4OTIsImV4cCI6MjA5NDM1Njg5Mn0.6F4Gdqypu_XPYAKFQcHnal2iCrZhiOj7wJBpgf8UgRs';
+
+async function sb(method, table, body=null, query='') {
+  const headers = {
+    'apikey': SUPABASE_ANON,
+    'Authorization': 'Bearer ' + SUPABASE_ANON,
+    'Content-Type': 'application/json',
+    'Prefer': method==='POST'?'return=representation':'return=representation'
+  };
+  if(method==='GET'||method==='DELETE') delete headers['Content-Type'];
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${query}`, {
+    method, headers, body: body ? JSON.stringify(body) : undefined
+  });
+  if(!res.ok) { const e=await res.text(); throw new Error(e); }
+  if(method==='DELETE') return [];
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : [];
+}
+
+const TYPES = ['個人電腦','印表機','監視器','ERP','通知','貼標機',
+  '廠商','mail','伺服器','公文或流程相關','網路相關',
+  '森淨系統','電話','物品領借還','其他'];
+
+const STATUS_BADGE = {
+  '待處理':'badge-orange','處理中':'badge-blue',
+  '擱置':'badge-gray','已解決':'badge-green','已取消':'badge-red'
+};
+
+/* ── TOAST ── */
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  setTimeout(()=>{ t.className=''; }, 2500);
+}
+
+/* ── NAV ── */
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='calendar') { renderCalendar(); renderSchedule(); }
+  if(name==='tickets') renderTickets();
+  if(name==='journal') renderJournal();
+  if(name==='home') { renderRoutine(); loadTodayTodos(); renderBulletin(); }
+}
+
+/* ── GREETING ── */
+function updateGreeting() {
+  const h = new Date().getHours();
+  const g = h<12?'早安！':h<14?'午安！':h<18?'下午好！':'晚安！';
+  document.getElementById('navGreeting').textContent = g;
+}
+updateGreeting();
+setInterval(updateGreeting, 60000);
+
+/* ══════════════════════════════════════════════
+   PAGE 1: HOME
+   ══════════════════════════════════════════════ */
+const DAILY_TASKS = [
+  {id:'r1', label:'檢查監視器', seasonal:false},
+  {id:'r2', label:'檢查伺服器', seasonal:false},
+  {id:'r3', label:'檢查備份', seasonal:false},
+  {id:'r4', label:'填寫機房檢查表', seasonal:false},
+  {id:'r5', label:'每月發票配號', seasonal:true,
+    cond: d=> [2,4,6,8,10,12].includes(d.getMonth()+1) && d.getDate()>=20 && d.getDate()<=23 },
+  {id:'r6', label:'故事館發票匯出', seasonal:true,
+    cond: d=> d.getDate()>=1 && d.getDate()<=5 },
+  {id:'r7', label:'貼標機放水', seasonal:true,
+    cond: d=> d.getDate()>=10 && d.getDate()<=15 },
+];
+
+function getRoutineKey(id) {
+  const d = new Date();
+  return `routine_${id}_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+
+function renderRoutine() {
+  const today = new Date();
+  const el = document.getElementById('routineList');
+  el.innerHTML = '';
+  DAILY_TASKS.forEach(task => {
+    if(task.seasonal && !task.cond(today)) return;
+    const checked = localStorage.getItem(getRoutineKey(task.id)) === '1';
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    div.innerHTML = `
+      <input type="checkbox" class="task-cb" id="${task.id}" ${checked?'checked':''}>
+      <label for="${task.id}" class="task-label ${checked?'done':''}">${task.label}</label>
+      ${task.seasonal?`<span class="badge badge-purple task-seasonal">本月限定</span>`:''}
+    `;
+    div.querySelector('input').addEventListener('change', function() {
+      localStorage.setItem(getRoutineKey(task.id), this.checked?'1':'0');
+      div.querySelector('.task-label').classList.toggle('done', this.checked);
+    });
+    el.appendChild(div);
+  });
+}
+
+async function loadTodayTodos() {
+  const today = new Date().toISOString().split('T')[0];
+  const el = document.getElementById('todayList');
+  try {
+    const rows = await sb('GET','tickets',null,`?start_date=eq.${today}&order=created_at.desc`);
+    if(!rows.length) { el.innerHTML='<p style="font-size:13px;color:var(--text-light)">今日無待辦工單</p>'; return; }
+    el.innerHTML = rows.map(r=>`
+      <div class="todo-item" onclick="gotoTicket('${r.id}')">
+        <div style="flex:1">
+          <div class="todo-desc">${esc(r.description)}</div>
+          <div class="todo-meta">${r.type||''} · <span class="badge ${STATUS_BADGE[r.status]||'badge-gray'}">${r.status}</span></div>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<p style="color:var(--accent-red);font-size:12px">載入失敗</p>'; }
+}
+
+function gotoTicket(id) {
+  showPage('tickets', document.querySelectorAll('.nav-btn')[2]);
+  setTimeout(()=>expandTicket(id), 300);
+}
+
+/* ── BULLETIN ── */
+async function renderBulletin() {
+  const el = document.getElementById('bulletinList');
+  try {
+    const rows = await sb('GET','bulletins',null,'?order=bulletin_date.desc');
+    if(!rows.length) { el.innerHTML='<p style="font-size:13px;color:var(--text-light)">尚無公告</p>'; return; }
+    el.innerHTML = rows.map(r=>`
+      <div class="bulletin-item">
+        <div class="bulletin-date">📅 ${r.bulletin_date||''}</div>
+        <div class="bulletin-text">${esc(r.content)}</div>
+        <div class="bulletin-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editBulletin('${r.id}','${esc(r.bulletin_date)}','${esc(r.content)}')">✏️ 編輯</button>
+          <button class="btn btn-red btn-xs" onclick="deleteBulletin('${r.id}')">🗑 刪除</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<p style="color:var(--accent-red);font-size:12px">載入失敗</p>'; }
+}
+
+function openBulletinModal(id, date, content) {
+  document.getElementById('bulletinId').value = id||'';
+  document.getElementById('bulletinDate').value = date||new Date().toISOString().split('T')[0];
+  document.getElementById('bulletinText').value = content||'';
+  document.getElementById('bulletinModalTitle').textContent = id?'編輯公告':'新增公告';
+  document.getElementById('bulletinModal').classList.add('open');
+}
+function editBulletin(id,date,content){ openBulletinModal(id,date,content); }
+function closeBulletinModal(){ document.getElementById('bulletinModal').classList.remove('open'); }
+
+async function saveBulletin() {
+  const id = document.getElementById('bulletinId').value;
+  const d = document.getElementById('bulletinDate').value;
+  const c = document.getElementById('bulletinText').value.trim();
+  if(!c) { toast('請填寫說明','error'); return; }
+  try {
+    if(id) {
+      await sb('PATCH','bulletins',{bulletin_date:d, content:c},`?id=eq.${id}`);
+    } else {
+      await sb('POST','bulletins',{bulletin_date:d, content:c});
+    }
+    toast('儲存成功');
+    closeBulletinModal();
+    renderBulletin();
+  } catch(e) { toast('儲存失敗','error'); }
+}
+
+async function deleteBulletin(id) {
+  if(!confirm('確定刪除此公告？')) return;
+  try {
+    await sb('DELETE','bulletins',null,`?id=eq.${id}`);
+    toast('已刪除');
+    renderBulletin();
+  } catch(e) { toast('刪除失敗','error'); }
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 2: CALENDAR
+   ══════════════════════════════════════════════ */
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+function calPrev(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNext(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+function calToday(){ calYear=new Date().getFullYear(); calMonth=new Date().getMonth(); renderCalendar(); renderSchedule(); }
+
+async function renderCalendar() {
+  document.getElementById('calTitle').textContent =
+    `${calYear} 年 ${calMonth+1} 月`;
+  const grid = document.getElementById('calGrid');
+  const days = ['日','一','二','三','四','五','六'];
+  let html = days.map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const total = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+
+  // fetch tickets for this month
+  const mStart = `${calYear}-${String(calMonth+1).padStart(2,'0')}-01`;
+  const mEnd   = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(total).padStart(2,'0')}`;
+  let tickets = [];
+  try {
+    tickets = await sb('GET','tickets',null,
+      `?start_date=gte.${mStart}&start_date=lte.${mEnd}&order=start_date.asc`);
+  } catch(e) {}
+
+  // group by date
+  const byDate = {};
+  tickets.forEach(t => {
+    const k = t.start_date;
+    if(!byDate[k]) byDate[k] = [];
+    byDate[k].push(t);
+  });
+
+  // empty cells before first
+  for(let i=0;i<first;i++) html += `<div class="cal-cell other-month"></div>`;
+
+  for(let d=1; d<=total; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const evts = byDate[dateStr] || [];
+    const show = evts.slice(0,3);
+    const more = evts.length - 3;
+    html += `<div class="cal-cell${isToday?' today':''}" onclick="selectSchedDate('${dateStr}')">
+      <div class="cal-date">${d}</div>
+      ${show.map(t=>`<div class="cal-event" onclick="event.stopPropagation();gotoTicket('${t.id}')" title="${esc(t.description)}">${esc(t.description)}</div>`).join('')}
+      ${more>0?`<div class="cal-more" onclick="event.stopPropagation();showMoreEvents('${dateStr}',${JSON.stringify(evts).replace(/"/g,'&quot;')})" >+${more} 更多</div>`:''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function showMoreEvents(dateStr, evts) {
+  document.getElementById('calMoreTitle').textContent = `${dateStr} 工單`;
+  document.getElementById('calMoreList').innerHTML = evts.map(t=>`
+    <div class="todo-item" onclick="gotoTicket('${t.id}');document.getElementById('calMoreModal').classList.remove('open')">
+      <div>
+        <div class="todo-desc">${esc(t.description)}</div>
+        <div class="todo-meta">${t.type||''} · <span class="badge ${STATUS_BADGE[t.status]||'badge-gray'}">${t.status}</span></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('calMoreModal').classList.add('open');
+}
+
+function selectSchedDate(dateStr) {
+  document.getElementById('schedDatePicker').value = dateStr;
+  renderSchedule();
+}
+
+async function renderSchedule() {
+  const picker = document.getElementById('schedDatePicker');
+  if(!picker.value) picker.value = new Date().toISOString().split('T')[0];
+  const dateStr = picker.value;
+  document.getElementById('schedDate').textContent = dateStr;
+
+  let tickets = [];
+  try {
+    tickets = await sb('GET','tickets',null,
+      `?start_date=eq.${dateStr}&start_time=not.is.null&end_time=not.is.null&order=start_time.asc`);
+  } catch(e) {}
+
+  const table = document.getElementById('scheduleTable');
+  // build 30-min slots 0:00 ~ 23:30
+  const SLOTS = 48;
+  const slotH = 30; // px per slot
+  let rows = '';
+  for(let i=0;i<SLOTS;i++){
+    const h = Math.floor(i/2); const m = (i%2)*30;
+    const label = i%2===0 ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` : '';
+    rows += `<div class="schedule-row" style="min-height:${slotH}px">
+      <div class="schedule-time">${label}</div>
+      <div class="schedule-slot" id="slot_${i}"></div>
+    </div>`;
+  }
+  table.innerHTML = rows;
+
+  // place events
+  const colors = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#0ea5e9','#ec4899'];
+  // track columns for overlap
+  const occupied = {}; // slot -> [end_slot]
+  tickets.forEach((t,idx) => {
+    if(!t.start_time||!t.end_time) return;
+    const [sh,sm] = t.start_time.split(':').map(Number);
+    const [eh,em] = t.end_time.split(':').map(Number);
+    // round down start to 30min floor, round up end to 30min ceil
+    const startSlot = Math.floor((sh*60+sm)/30);
+    const endSlot   = Math.ceil((eh*60+em)/30);
+    const spanSlots = Math.max(1, endSlot - startSlot);
+
+    // find column
+    let col = 0;
+    for(let s=startSlot; s<endSlot; s++){
+      if(!occupied[s]) occupied[s]=[];
+      while(occupied[s].includes(col)) col++;
+    }
+    for(let s=startSlot; s<endSlot; s++){
+      if(!occupied[s]) occupied[s]=[];
+      occupied[s].push(col);
+    }
+
+    const color = colors[idx % colors.length];
+    const top = 0;
+    const height = spanSlots * slotH - 2;
+    const left = 2 + col * 120;
+    const width = 114;
+
+    const slotEl = document.getElementById(`slot_${startSlot}`);
+    if(slotEl){
+      const ev = document.createElement('div');
+      ev.className = 'sched-event';
+      ev.style.cssText = `background:${color}22;color:${color};border:1.5px solid ${color};
+        top:${top}px;height:${height}px;left:${left}px;width:${width}px;`;
+      ev.textContent = t.description;
+      ev.title = `${t.start_time}~${t.end_time} ${t.description}`;
+      ev.onclick = () => gotoTicket(t.id);
+      slotEl.style.position = 'relative';
+      slotEl.appendChild(ev);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════
+   PAGE 3: TICKETS
+   ══════════════════════════════════════════════ */
+function initTypeSelects() {
+  ['ticketFilterType','journalFilterType','mType'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = (id.includes('Filter')?'<option value="">所有類型</option>':'') +
+      TYPES.map(t=>`<option value="${t}">${t}</option>`).join('');
+  });
+}
+
+async function renderTickets() {
+  const kw = document.getElementById('ticketSearch').value.trim().toLowerCase();
+  const st = document.getElementById('ticketFilterStatus').value;
+  const tp = document.getElementById('ticketFilterType').value;
+  const el = document.getElementById('ticketList');
+  try {
+    let q = '?order=created_at.desc';
+    if(st) q+=`&status=eq.${encodeURIComponent(st)}`;
+    if(tp) q+=`&type=eq.${encodeURIComponent(tp)}`;
+    let rows = await sb('GET','tickets',null,q);
+    if(kw) rows = rows.filter(r=>
+      (r.description||'').toLowerCase().includes(kw)||
+      (r.type||'').toLowerCase().includes(kw)||
+      (r.observe||'').toLowerCase().includes(kw));
+    el.innerHTML = rows.length ? rows.map(r=>ticketCard(r,'ticket')).join('') :
+      '<p style="font-size:13px;color:var(--text-light)">無符合工單</p>';
+  } catch(e) { el.innerHTML='<p style="color:var(--accent-red);font-size:12px">載入失敗</p>'; }
+}
+
+async function renderJournal() {
+  const kw = document.getElementById('journalSearch').value.trim().toLowerCase();
+  const tp = document.getElementById('journalFilterType').value;
+  const el = document.getElementById('journalList');
+  try {
+    let q = '?order=created_at.desc';
+    if(tp) q+=`&type=eq.${encodeURIComponent(tp)}`;
+    let rows = await sb('GET','journal',null,q);
+    if(kw) rows = rows.filter(r=>
+      (r.description||'').toLowerCase().includes(kw)||
+      (r.type||'').toLowerCase().includes(kw)||
+      (r.observe||'').toLowerCase().includes(kw));
+    el.innerHTML = rows.length ? rows.map(r=>ticketCard(r,'journal')).join('') :
+      '<p style="font-size:13px;color:var(--text-light)">無符合日誌</p>';
+  } catch(e) { el.innerHTML='<p style="color:var(--accent-red);font-size:12px">載入失敗</p>'; }
+}
+
+function ticketCard(r, mode) {
+  const isTicket = mode==='ticket';
+  const badgeCls = STATUS_BADGE[r.status]||'badge-gray';
+  return `<div class="ticket-item" id="tcard_${r.id}">
+    <div class="ticket-summary" onclick="toggleTicket('${r.id}')">
+      <span class="ticket-title">${esc(r.description||'(無描述)')}</span>
+      <span class="badge badge-gray">${esc(r.type||'')}</span>
+      <span class="badge ${badgeCls}">${esc(r.status||'')}</span>
+      <span style="font-size:11px;color:var(--text-light)">${r.start_date||''}</span>
+      <span style="margin-left:4px;font-size:14px;transition:transform .2s" id="arr_${r.id}">▾</span>
+    </div>
+    <div class="ticket-detail" id="tdetail_${r.id}">
+      ${ticketForm(r, mode)}
+      <span class="saved-badge" id="saved_${r.id}">✓ 已儲存</span>
+      <div class="ticket-actions">
+        <button class="btn btn-primary btn-sm" onclick="saveTicket('${r.id}','${mode}')">💾 儲存修改</button>
+        ${isTicket
+          ? `<button class="btn btn-green btn-sm" onclick="copyToJournal('${r.id}')">📒 複製到日誌</button>`
+          : `<button class="btn btn-orange btn-sm" onclick="copyToTicket('${r.id}')">🔧 複製到工單</button>`
+        }
+        <button class="btn btn-red btn-sm" onclick="deleteRecord('${r.id}','${mode}')">🗑 刪除</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function ticketForm(r, mode) {
+  const statOpts = mode==='ticket'
+    ? ['待處理','處理中','擱置','已解決','已取消']
+    : ['待處理','處理中','擱置','已解決','已取消'];
+  return `
+    <div class="form-row"><label>問題描述</label><input type="text" id="f_desc_${r.id}" value="${esc(r.description||'')}"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>類型</label><select id="f_type_${r.id}">
+        ${TYPES.map(t=>`<option ${r.type===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="form-row"><label>狀態</label><select id="f_status_${r.id}">
+        ${statOpts.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row"><label>觀察狀況</label><textarea id="f_observe_${r.id}">${esc(r.observe||'')}</textarea></div>
+    <div class="form-row"><label>處理方式</label><textarea id="f_handle_${r.id}">${esc(r.handle||'')}</textarea></div>
+    <div class="form-row"><label>需要準備物品</label><input type="text" id="f_items_${r.id}" value="${esc(r.items||'')}"></div>
+    <div class="form-row"><label>結果</label><textarea id="f_result_${r.id}">${esc(r.result||'')}</textarea></div>
+    <div class="form-row"><label>待改進</label><textarea id="f_improve_${r.id}">${esc(r.improve||'')}</textarea></div>
+    <div class="form-grid">
+      <div class="form-row"><label>開始日期</label><input type="date" id="f_start_date_${r.id}" value="${r.start_date||''}"></div>
+      <div class="form-row"><label>預計完成日期</label><input type="date" id="f_end_date_${r.id}" value="${r.end_date||''}"></div>
+      <div class="form-row"><label>開始時間</label><input type="time" id="f_start_time_${r.id}" value="${r.start_time||''}"></div>
+      <div class="form-row"><label>結束時間</label><input type="time" id="f_end_time_${r.id}" value="${r.end_time||''}"></div>
+    </div>`;
+}
+
+function toggleTicket(id) {
+  const det = document.getElementById('tdetail_'+id);
+  const arr = document.getElementById('arr_'+id);
+  const open = det.classList.toggle('open');
+  arr.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function expandTicket(id) {
+  const det = document.getElementById('tdetail_'+id);
+  if(det && !det.classList.contains('open')) toggleTicket(id);
+  const el = document.getElementById('tcard_'+id);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+function getTicketData(id) {
+  const v = sel => { const el=document.getElementById(sel); return el?el.value:''; };
+  return {
+    description: v(`f_desc_${id}`),
+    type:        v(`f_type_${id}`),
+    status:      v(`f_status_${id}`),
+    observe:     v(`f_observe_${id}`),
+    handle:      v(`f_handle_${id}`),
+    items:       v(`f_items_${id}`),
+    result:      v(`f_result_${id}`),
+    improve:     v(`f_improve_${id}`),
+    start_date:  v(`f_start_date_${id}`),
+    end_date:    v(`f_end_date_${id}`),
+    start_time:  v(`f_start_time_${id}`),
+    end_time:    v(`f_end_time_${id}`),
+  };
+}
+
+async function saveTicket(id, mode) {
+  const data = getTicketData(id);
+  const table = mode==='ticket'?'tickets':'journal';
+  try {
+    // check if status changed to resolved/cancelled in ticket mode → auto move to journal
+    if(mode==='ticket' && (data.status==='已解決'||data.status==='已取消')) {
+      await sb('POST','journal', data);
+      await sb('DELETE','tickets',null,`?id=eq.${id}`);
+      toast('已自動移至工作日誌 ✓');
+      renderTickets();
+      return;
+    }
+    await sb('PATCH', table, data, `?id=eq.${id}`);
+    const badge = document.getElementById('saved_'+id);
+    if(badge){ badge.classList.add('show'); setTimeout(()=>badge.classList.remove('show'),2000); }
+    toast('儲存成功');
+    if(mode==='ticket') renderTickets();
+    else renderJournal();
+  } catch(e) { toast('儲存失敗','error'); }
+}
+
+async function copyToJournal(id) {
+  const data = getTicketData(id);
+  try {
+    await sb('POST','journal', data);
+    toast('已複製到工作日誌');
+  } catch(e) { toast('複製失敗','error'); }
+}
+
+async function copyToTicket(id) {
+  const data = getTicketData(id);
+  // reset status if needed
+  if(data.status==='已解決'||data.status==='已取消') data.status='待處理';
+  try {
+    await sb('POST','tickets', data);
+    toast('已複製到報修工單');
+  } catch(e) { toast('複製失敗','error'); }
+}
+
+async function deleteRecord(id, mode) {
+  if(!confirm('確定刪除？')) return;
+  const table = mode==='ticket'?'tickets':'journal';
+  try {
+    await sb('DELETE',table,null,`?id=eq.${id}`);
+    toast('已刪除');
+    if(mode==='ticket') renderTickets();
+    else renderJournal();
+  } catch(e) { toast('刪除失敗','error'); }
+}
+
+/* ── TICKET MODAL (new) ── */
+function openTicketModal(mode, data) {
+  document.getElementById('modalMode').value = mode;
+  document.getElementById('modalEditId').value = '';
+  document.getElementById('ticketModalTitle').textContent = mode==='ticket'?'新增工單':'新增日誌';
+  ['mDesc','mObserve','mHandle','mItems','mResult','mImprove','mStartDate','mEndDate','mStartTime','mEndTime']
+    .forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('mStatus').value='待處理';
+  document.getElementById('mType').value=TYPES[0];
+  document.getElementById('mStartDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ticketModal').classList.add('open');
+}
+function closeTicketModal(){ document.getElementById('ticketModal').classList.remove('open'); }
+
+async function saveTicketModal() {
+  const desc = document.getElementById('mDesc').value.trim();
+  if(!desc){ toast('請填寫問題描述','error'); return; }
+  const mode = document.getElementById('modalMode').value;
+  const table = mode==='ticket'?'tickets':'journal';
+  const data = {
+    description: desc,
+    type:       document.getElementById('mType').value,
+    status:     document.getElementById('mStatus').value,
+    observe:    document.getElementById('mObserve').value,
+    handle:     document.getElementById('mHandle').value,
+    items:      document.getElementById('mItems').value,
+    result:     document.getElementById('mResult').value,
+    improve:    document.getElementById('mImprove').value,
+    start_date: document.getElementById('mStartDate').value,
+    end_date:   document.getElementById('mEndDate').value,
+    start_time: document.getElementById('mStartTime').value,
+    end_time:   document.getElementById('mEndTime').value,
+  };
+  try {
+    await sb('POST', table, data);
+    toast('新增成功');
+    closeTicketModal();
+    if(mode==='ticket') renderTickets();
+    else renderJournal();
+  } catch(e) { toast('新增失敗','error'); }
+}
+
+/* ── UTILS ── */
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+/* ── INIT ── */
+initTypeSelects();
+renderRoutine();
+loadTodayTodos();
+renderBulletin();
+
+// set today's schedule date
+document.getElementById('schedDatePicker').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
